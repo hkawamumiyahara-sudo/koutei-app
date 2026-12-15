@@ -1,175 +1,19 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>月間工程表(試作)</title>
-<style>
-:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#c7c7cc;--head:#f2f2f7;--sat:#e8f1ff;--sun:#ffecec;--acc:#0b63ce;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--fg:#f2f2f7;--mut:#a1a1a6;--line:#48484a;--head:#2c2c2e;--sat:#1f2c40;--sun:#40222a;--acc:#4da3ff}}
-:root[data-theme="dark"]{--bg:#1c1c1e;--fg:#f2f2f7;--mut:#a1a1a6;--line:#48484a;--head:#2c2c2e;--sat:#1f2c40;--sun:#40222a;--acc:#4da3ff}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
-header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px}
-h1{font-size:15px;margin:0 auto 0 0}
-button{font:inherit;color:var(--fg);background:var(--head);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
-button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
-button:disabled{opacity:.4;cursor:not-allowed}
-#mon{font-weight:600;min-width:7em;text-align:center}
-#st{padding:0 10px 6px;color:var(--mut);font-size:12px}
-.mth{display:grid;grid-template-columns:108px repeat(31,minmax(0,1fr));margin:0 0 14px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.mth>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
-.mth .hd{background:var(--head);text-align:center;font-size:10px;font-weight:600;padding:2px 0}
-.mth .ml{text-align:left;font-size:13px;padding:3px 6px}.mth .cur{background:var(--acc);color:#fff}
-.mth .bg{min-height:38px;cursor:pointer}.mth .lb{background:var(--head)}.mth .off{background:var(--head);opacity:.4;cursor:default}
-.sat{background:var(--sat)}.sun{background:var(--sun)}
-.bar{margin:2px 1px;border-radius:5px;padding:2px 4px;font-size:10px;line-height:1.25;overflow:hidden;cursor:pointer;color:#1d1d1f;z-index:1;border:1px solid rgba(0,0,0,.3);word-break:break-all}
-.bar b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar.t,.cg .l.t{background:#d1d1d6;color:#6e6e73;border:1px dashed #8e8e93}
-.bar.f,.cg .l.f{background:#1d1d1f;color:#fff;border:1px solid #8e8e93}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.cg>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:80px;padding:2px;font-size:9px;overflow:hidden;line-height:1.25;min-width:0}
-.cg .h{min-height:0;text-align:center;background:var(--head);font-size:11px;font-weight:600}
-.cg .d{font-size:11px;font-weight:600}
-.cg .l{margin:1px 0;border-radius:3px;padding:1px 2px;color:#1d1d1f;overflow:hidden}.cg .l .a{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cg .l .b{word-break:break-all}
-.cg .today .d{color:#fff;background:var(--acc);border-radius:8px;padding:0 5px;display:inline-block}
-#cal{display:none}
-@media (max-width:760px){#pc{display:none}#cal{display:block}.po{display:none}}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);width:min(92vw,400px);max-height:88vh}
-dialog::backdrop{background:rgba(0,0,0,.4)}
-textarea,input,select{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
-textarea{height:110px}
-label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
-.two{display:flex;gap:8px}
-.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{border-radius:16px;padding:6px 12px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.chip.bad{outline:2px solid #d33}
-#emsg{color:#d33;font-size:12px;min-height:1em;margin-top:6px}
-@media print{header,#st,#cal{display:none!important}#pc{display:block!important}@page{size:A3 landscape;margin:8mm}}
-</style>
-</head>
-<body>
-<header>
-  <h1>月間工程表(試作)</h1>
-  <button id="prev">◀</button><span id="mon"></span><button id="next">▶</button>
-  <button id="addE" class="p">＋工程を追加</button><button id="editPpl">人員編集</button>
-  <button id="print" class="po">PDF/印刷</button>
-</header>
-<div id="st">読み込み中…</div>
-<div id="pc"></div>
-<div id="cal"><div class="cg" id="cg"></div></div>
+create table public.plan (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb
+);
 
-<dialog id="edlg">
-  <div style="font-weight:600">工程の入力</div>
-  <label>工程(現場)名</label><input id="en" list="names" placeholder="例: ○○工場 改修工事"><datalist id="names"></datalist>
-  <div class="two"><div style="flex:1"><label>開始日</label><input type="date" id="es"></div><div style="flex:1"><label>終了日</label><input type="date" id="ee"></div></div>
-  <label>担当人員(同じ期間に他の現場へは入れません)</label><div class="chips" id="echips"></div>
-  <div class="two"><input id="pn" placeholder="人員を追加(名前)"><button id="padd" type="button">追加</button></div>
-  <label>状態</label><select id="ec"><option value="0">仮決定(グレー)</option><option value="1">正式決定(黒)</option></select>
-  <label>メモ</label><input id="et">
-  <div id="emsg"></div>
-  <div class="row"><button id="edel">削除</button><button id="ecn">閉じる</button><button id="eok" class="p">保存</button></div>
-</dialog>
-<dialog id="pdlg"><div style="font-weight:600;margin-bottom:6px">人員(1行に1人)</div><textarea id="pta"></textarea>
-  <div class="row"><button id="pcn">閉じる</button><button id="pok" class="p">保存</button></div></dialog>
+-- RLSを有効化
+alter table public.plan enable row level security;
 
-<script>
-const $=id=>document.getElementById(id);
-let col=null,entries=[],people=[{id:'p1',name:'〇〇'},{id:'p2',name:'▲▲'},{id:'p3',name:'××'}],now=new Date(),ym=[now.getFullYear(),now.getMonth()],ed=null,delArm=false;
-const W=['日','月','火','水','木','金','土'],pad=n=>String(n).padStart(2,'0');
-const rw=(y,m)=>'令和'+(y-2018)+'年'+(m+1)+'月',iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
-const pn=a=>(a||[]).map(id=>(people.find(p=>p.id==id)||{}).name).filter(Boolean);
-const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 70% 82%)'};
-const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-const msg=t=>{$('emsg').textContent=t};
-function render(){
-  $('mon').textContent=rw(ym[0],ym[1]);
-  const dl=$('names');dl.textContent='';[...new Set(entries.map(e=>e.n))].forEach(n=>dl.appendChild(Object.assign(mk('option'),{value:n})));
-  renderPC();renderCal();
-}
-function renderPC(){
-  const box=$('pc');box.textContent='';
-  for(let o=-1;o<=1;o++){
-    const dt=new Date(ym[0],ym[1]+o,1),y=dt.getFullYear(),m=dt.getMonth(),n=new Date(y,m+1,0).getDate(),ms=iso(y,m,1),me=iso(y,m,n);
-    const list=entries.filter(e=>e.s<=me&&e.e>=ms).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:a.e<b.e?-1:1),ends=[],pl=[];
-    list.forEach(e=>{const s=e.s<ms?1:+e.s.slice(8),en=e.e>me?n:+e.e.slice(8);let l=ends.findIndex(x=>x<s);if(l<0){l=ends.length;ends.push(0)}ends[l]=en;pl.push({e,s,en,l})});
-    const L=ends.length+1,g=mk('div','mth'),ga=(e,a)=>{e.style.gridArea=a;g.appendChild(e)};
-    ga(mk('div','hd ml'+(o?'':' cur'),rw(y,m)),'1/1');
-    for(let d=1;d<=31;d++){const w=new Date(y,m,d).getDay();ga(mk('div','hd'+(d<=n?(w==6?' sat':w==0?' sun':''):''),d<=n?d+W[w]:''),'1/'+(d+1))}
-    for(let r=0;r<L;r++){ga(mk('div','lb'),(r+2)+'/1');
-      for(let d=1;d<=31;d++){const w=new Date(y,m,d).getDay(),c=mk('div',d>n?'off':'bg'+(w==6?' sat':w==0?' sun':''));if(d<=n)c.onclick=()=>openEntry(null,iso(y,m,d));ga(c,(r+2)+'/'+(d+1))}}
-    pl.forEach(p=>{const e=p.e,ns=pn(e.p),b=mk('div','bar '+(e.c?'f':'t'));
-      b.title=e.n+(ns.length?' '+ns.join('・'):'');b.appendChild(mk('b','',[...e.n].slice(0,Math.round((new Date(e.e)-new Date(e.s))/864e5)+2).join('')));if(ns.length)b.appendChild(mk('div','',ns.map(s=>[...s][0]).join('')));if(e.t)b.appendChild(mk('div','',e.t));
-      b.onclick=()=>openEntry(e.id);ga(b,(p.l+2)+'/'+(p.s+1)+'/'+(p.l+3)+'/'+(p.en+2))});
-    box.appendChild(g);
-  }
-}
-function renderCal(){
-  const y=ym[0],m=ym[1],g=$('cg'),td=new Date();g.textContent='';
-  W.forEach((w,i)=>g.appendChild(mk('div','h'+(i==0?' sun':i==6?' sat':''),w)));
-  for(let i=0,f=new Date(y,m,1).getDay();i<f;i++)g.appendChild(mk('div'));
-  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){
-    const w=new Date(y,m,d).getDay(),k=iso(y,m,d),e=mk('div',(w==6?'sat':w==0?'sun':'')+(td.getFullYear()==y&&td.getMonth()==m&&td.getDate()==d?' today':''));
-    e.appendChild(mk('div','d',d));
-    entries.filter(x=>x.s<=k&&x.e>=k).forEach(x=>{const ns=pn(x.p).map(s=>[...s][0]),l=mk('div','l '+(x.c?'f':'t'));l.appendChild(mk('div','a',[...x.n].slice(0,3).join('')));if(ns.length)l.appendChild(mk('div','b',ns.join('')));l.onclick=ev=>{ev.stopPropagation();openEntry(x.id)};e.appendChild(l)});
-    e.onclick=()=>openEntry(null,k);g.appendChild(e);
-  }
-}
-function openEntry(id,dd){
-  const e=entries.find(x=>x.id==id);ed={id:e?e.id:null,sel:new Set(e?e.p:[])};delArm=false;
-  $('en').value=e?e.n:'';$('es').value=e?e.s:dd;$('ee').value=e?e.e:dd;$('et').value=e?e.t:'';$('ec').value=e&&e.c?'1':'0';$('pn').value='';
-  $('edel').style.display=e?'':'none';$('edel').textContent='削除';msg('');chips();$('edlg').showModal();
-}
-function busy(){const s=$('es').value,en=$('ee').value,b={};entries.forEach(x=>{if(x.id!=ed.id&&x.s<=en&&x.e>=s)(x.p||[]).forEach(p=>b[p]=x.n)});return b}
-function chips(){
-  const b=busy(),box=$('echips');box.textContent='';
-  people.forEach(p=>{const on=ed.sel.has(p.id),bz=b[p.id],c=mk('button','chip'+(on?' on':'')+(bz&&on?' bad':''),p.name+'さん'+(bz?'('+bz+')':''));c.type='button';if(bz&&!on)c.disabled=true;c.onclick=()=>{on?ed.sel.delete(p.id):ed.sel.add(p.id);chips()};box.appendChild(c)});
-}
-$('es').onchange=()=>{if($('ee').value<$('es').value)$('ee').value=$('es').value;chips()};
-$('ee').onchange=chips;
-$('ecn').onclick=()=>$('edlg').close();
-$('addE').onclick=()=>{const t=new Date();openEntry(null,iso(ym[0],ym[1],ym[0]==t.getFullYear()&&ym[1]==t.getMonth()?t.getDate():1))};
-async function savePeople(){try{await col.doc('people').set({list:people})}catch(e){$('st').textContent='人員を保存できませんでした'}}
-$('padd').onclick=()=>{const v=$('pn').value.trim();if(!v)return;const id='p'+Date.now().toString(36);people=[...people,{id,name:v}];ed.sel.add(id);$('pn').value='';chips();render();savePeople()};
-$('eok').onclick=async()=>{
-  const n=$('en').value.trim(),s=$('es').value,en=$('ee').value;
-  if(!n||!s||!en)return msg('工程名と開始日・終了日を入力してください');
-  if(en<s)return msg('終了日が開始日より前になっています');
-  const b=busy(),bad=[...ed.sel].filter(i=>b[i]);
-  if(bad.length)return msg(bad.map(i=>((people.find(p=>p.id==i)||{}).name||'')+'さんは「'+b[i]+'」と期間が重なっています').join(' / '));
-  const id=ed.id||'e'+Date.now().toString(36),v={n,s,e:en,p:people.map(p=>p.id).filter(i=>ed.sel.has(i)),t:$('et').value.trim(),c:$('ec').value=='1'};
-  $('edlg').close();entries=entries.filter(x=>x.id!=id).concat([{id,...v}]);render();
-  try{await col.doc('e_'+id).set(v)}catch(err){$('st').textContent='保存できませんでした(編集権限を確認してください)'}
-};
-$('edel').onclick=async()=>{
-  if(!delArm){delArm=true;$('edel').textContent='もう一度押すと削除';return}
-  const id=ed.id;$('edlg').close();entries=entries.filter(x=>x.id!=id);render();
-  try{await col.doc('e_'+id).delete()}catch(err){$('st').textContent='削除できませんでした'}
-};
-$('editPpl').onclick=()=>{$('pta').value=people.map(p=>p.name).join('\n');$('pdlg').showModal()};
-$('pcn').onclick=()=>$('pdlg').close();
-$('pok').onclick=()=>{
-  const names=$('pta').value.split('\n').map(s=>s.trim()).filter(Boolean),old=people,used=new Set();
-  const ids=names.map(n=>{const o=old.find(p=>p.name==n&&!used.has(p.id));if(o){used.add(o.id);return o.id}return null});
-  const free=old.filter(p=>!used.has(p.id)).map(p=>p.id);
-  people=names.map((n,i)=>({id:ids[i]||free.shift()||'p'+Date.now().toString(36)+i,name:n}));
-  $('pdlg').close();render();savePeople();
-};
-$('prev').onclick=()=>{ym=ym[1]?[ym[0],ym[1]-1]:[ym[0]-1,11];render()};
-$('next').onclick=()=>{ym=ym[1]<11?[ym[0],ym[1]+1]:[ym[0]+1,0];render()};
-$('print').onclick=()=>{try{window.print()}catch(e){$('st').textContent='ブラウザの印刷機能をお使いください'}};
-render();
-(async()=>{
-  let db=null;try{db=await claude.use("db")}catch(e){}
-  if(!db){$('st').textContent='共有保存にはログインが必要です(いまは表示のみ)';return}
-  col=db.collection('plan');
-  const t=setTimeout(()=>{$('st').textContent='読み込みに時間がかかっています'},10000);
-  col.onSnapshot(snap=>{
-    clearTimeout(t);const ne=[];let np=people;
-    snap.docs.forEach(d=>{const v=d.data()||{};if(d.id=='people')np=v.list||[];else if(d.id.startsWith('e_')&&v.n&&v.s&&v.e)ne.push({id:d.id.slice(2),n:v.n,s:v.s,e:v.e,p:v.p||[],t:v.t||'',c:!!v.c})});
-    entries=ne;people=np;$('st').textContent='日付をタップするか「＋工程を追加」で入力。全員の画面にすぐ反映されます';render();
-  },e=>{$('st').textContent='読み込みエラー'});
-})();
-</script>
-</body>
-</html>
+-- ログインなしで閲覧・登録・編集・削除を許可
+create policy "public_access"
+on public.plan
+for all
+to anon
+using (true)
+with check (true);
+
+-- APIからアクセスできるようにする
+grant select, insert, update, delete
+on public.plan to anon;
