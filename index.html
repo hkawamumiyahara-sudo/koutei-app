@@ -46,6 +46,38 @@ label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
 .chip{border-radius:16px;padding:6px 12px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.chip.bad{outline:2px solid #d33}
 #emsg{color:#d33;font-size:12px;min-height:1em;margin-top:6px}
 @media print{header,#st,#cal{display:none!important}#pc{display:block!important}@page{size:A3 landscape;margin:8mm}}
+
+/* 新レイアウト：左サイドバー＋右メイン */
+#workspace{display:grid;grid-template-columns:minmax(220px,3fr) minmax(0,7fr);gap:12px;padding:0 10px 12px;align-items:start}
+#side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.side-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.side-title{padding:10px 12px;font-weight:700;background:#55d5d9;color:#111}
+#lodgingSummary .side-title{background:#dda6ea}
+.side-body{padding:10px;min-height:64px}
+#mainarea{min-width:0}
+#miniMonths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mini-month{border:1px solid #d9c24b;border-radius:8px;overflow:hidden;background:#fffdf0;color:#222;min-width:0}
+.mini-title{background:#f9da55;text-align:center;font-weight:700;padding:5px;font-size:12px}
+.mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:4px;gap:1px}
+.mini-cell{text-align:center;font-size:10px;min-height:18px;padding:2px 0;position:relative}
+.mini-cell.sun{color:#c33;background:transparent}.mini-cell.sat{color:#2670b7;background:transparent}
+.mini-cell.today{background:var(--acc);color:#fff;border-radius:50%}
+.mini-cell.has-event:after{content:'';position:absolute;bottom:0;left:25%;width:50%;height:3px;border-radius:3px;background:#8a55a8}
+.mini-cell.selected{outline:2px solid #8a55a8;border-radius:4px}
+#pc{min-width:0}
+#detailPanel{display:none;border:2px solid #8a55a8;border-radius:10px;margin:12px 10px;padding:12px;background:var(--bg)}
+#detailPanel.show{display:block}
+.detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-photo{max-width:180px;max-height:130px;object-fit:contain;border:1px solid var(--line);border-radius:6px}
+.hotel-mark{display:inline-flex;align-items:center;gap:3px;color:#8a45a5;font-size:11px;font-weight:700;margin-left:4px;white-space:nowrap}
+.bar .hotel-mark{font-size:10px;color:inherit;margin-left:3px}
+.lodging-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lodging-fields .wide{grid-column:1/-1}
+.small-help{font-size:11px;color:var(--mut)}
+@media(max-width:900px){#workspace{display:block;padding:0 8px}#side{display:none}#miniMonths{display:none}#detailPanel{margin:10px 8px}.detail-grid,.lodging-fields{grid-template-columns:1fr}}
+@media print{#workspace{display:block}#side,#miniMonths,#detailPanel,header,#st,#cal{display:none!important}#pc{display:block!important}.mth{break-inside:avoid}}
+
 </style>
 </head>
 <body>
@@ -56,8 +88,18 @@ label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
   <button id="print" class="po">PDF/印刷</button>
 </header>
 <div id="st">Supabaseに接続中…</div>
-<div id="pc"></div>
+<div id="workspace">
+  <aside id="side">
+    <section class="side-card"><div class="side-title">現場情報</div><div class="side-body" id="siteSummary">工程表の現場名をクリックすると詳細を表示します。</div></section>
+    <section class="side-card" id="lodgingSummary"><div class="side-title">宿情報</div><div class="side-body" id="lodgingSummaryBody">宿泊情報のある現場にはベッドマークが表示されます。</div></section>
+  </aside>
+  <main id="mainarea">
+    <div id="miniMonths"></div>
+    <div id="pc"></div>
+  </main>
+</div>
 <div id="cal"><div class="cg" id="cg"></div></div>
+<section id="detailPanel" aria-live="polite"></section>
 
 <dialog id="edlg">
   <div style="font-weight:600">工程の入力</div>
@@ -67,6 +109,12 @@ label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
   <div class="two"><input id="pn" placeholder="人員を追加(名前)"><button id="padd" type="button">追加</button></div>
   <label>状態</label><select id="ec"><option value="0">仮決定(グレー)</option><option value="1">正式決定(黒)</option></select>
   <label>メモ</label><input id="et">
+  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:6px;font-weight:700">宿泊情報（任意）</div>
+  <label>ホテル・宿泊先名</label><input id="hn" placeholder="例：〇〇ビジネスホテル">
+  <label>住所・連絡事項</label><input id="ha" placeholder="住所、チェックイン時間など">
+  <label>ホテルのURL</label><input id="hu" type="url" placeholder="https://...">
+  <label>宿の写真（Supabase Storageへ保存）</label><input id="hi" type="file" accept="image/*">
+  <div class="small-help" id="hhelp">画像保存にはSupabaseに lodging-images という公開バケットが必要です。未作成の場合はURL登録をご利用ください。</div>
   <div id="emsg"></div>
   <div class="row"><button id="edel">削除</button><button id="ecn">閉じる</button><button id="eok" class="p">保存</button></div>
 </dialog>
@@ -82,7 +130,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const $=id=>document.getElementById(id);
 let entries=[],people=[{id:'p1',name:'〇〇'},{id:'p2',name:'▲▲'},{id:'p3',name:'××'}],now=new Date(),ym=[now.getFullYear(),now.getMonth()],ed=null,delArm=false;
-let refreshBusy=false;
+let refreshBusy=false,selectedEntryId=null;
 const W=['日','月','火','水','木','金','土'],pad=n=>String(n).padStart(2,'0');
 const rw=(y,m)=>'令和'+(y-2018)+'年'+(m+1)+'月',iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
 const pn=a=>(a||[]).map(id=>(people.find(p=>p.id==id)||{}).name).filter(Boolean);
@@ -91,7 +139,7 @@ const msg=t=>{$('emsg').textContent=t};
 function render(){
   $('mon').textContent=rw(ym[0],ym[1]);
   const dl=$('names');dl.textContent='';[...new Set(entries.map(e=>e.n))].forEach(n=>dl.appendChild(Object.assign(mk('option'),{value:n})));
-  renderPC();renderCal();
+  renderPC();renderMiniMonths();renderCal();renderSideSummaries();
 }
 function renderPC(){
   const box=$('pc');box.textContent='';
@@ -106,7 +154,8 @@ function renderPC(){
       for(let d=1;d<=31;d++){const w=new Date(y,m,d).getDay(),c=mk('div',d>n?'off':'bg'+(w==6?' sat':w==0?' sun':''));if(d<=n)c.onclick=()=>openEntry(null,iso(y,m,d));ga(c,(r+2)+'/'+(d+1))}}
     pl.forEach(p=>{const e=p.e,ns=pn(e.p),b=mk('div','bar '+(e.c?'f':'t'));
       b.title=e.n+(ns.length?' '+ns.join('・'):'');b.appendChild(mk('b','',[...e.n].slice(0,Math.round((new Date(e.e)-new Date(e.s))/864e5)+2).join('')));if(ns.length)b.appendChild(mk('div','',ns.map(s=>[...s][0]).join('')));if(e.t)b.appendChild(mk('div','',e.t));
-      b.onclick=()=>openEntry(e.id);ga(b,(p.l+2)+'/'+(p.s+1)+'/'+(p.l+3)+'/'+(p.en+2))});
+      if(e.h&&e.h.name)b.appendChild(mk('span','hotel-mark','🛏'));
+      b.onclick=()=>showDetails(e.id);ga(b,(p.l+2)+'/'+(p.s+1)+'/'+(p.l+3)+'/'+(p.en+2))});
     box.appendChild(g);
   }
 }
@@ -117,13 +166,64 @@ function renderCal(){
   for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){
     const w=new Date(y,m,d).getDay(),k=iso(y,m,d),e=mk('div',(w==6?'sat':w==0?'sun':'')+(td.getFullYear()==y&&td.getMonth()==m&&td.getDate()==d?' today':''));
     e.appendChild(mk('div','d',d));
-    entries.filter(x=>x.s<=k&&x.e>=k).forEach(x=>{const ns=pn(x.p).map(s=>[...s][0]),l=mk('div','l '+(x.c?'f':'t'));l.appendChild(mk('div','a',[...x.n].slice(0,3).join('')));if(ns.length)l.appendChild(mk('div','b',ns.join('')));l.onclick=ev=>{ev.stopPropagation();openEntry(x.id)};e.appendChild(l)});
+    entries.filter(x=>x.s<=k&&x.e>=k).forEach(x=>{const ns=pn(x.p).map(s=>[...s][0]),l=mk('div','l '+(x.c?'f':'t'));l.appendChild(mk('div','a',[...x.n].slice(0,3).join('')+(x.h&&x.h.name?' 🛏':'')));if(ns.length)l.appendChild(mk('div','b',ns.join('')));l.onclick=ev=>{ev.stopPropagation();showDetails(x.id)};e.appendChild(l)});
     e.onclick=()=>openEntry(null,k);g.appendChild(e);
   }
 }
+function renderMiniMonths(){
+  const root=$('miniMonths');if(!root)return;root.textContent='';
+  for(let off=-1;off<=1;off++){
+    const dt=new Date(ym[0],ym[1]+off,1),y=dt.getFullYear(),m=dt.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+    const card=mk('section','mini-month'),title=mk('div','mini-title',rw(y,m));card.appendChild(title);
+    const grid=mk('div','mini-grid');W.forEach((w,i)=>grid.appendChild(mk('div','mini-cell '+(i===0?'sun':i===6?'sat':''),w)));
+    for(let i=0;i<first;i++)grid.appendChild(mk('div','mini-cell',''));
+    for(let d=1;d<=days;d++){
+      const key=iso(y,m,d),dow=new Date(y,m,d).getDay(),cell=mk('div','mini-cell'+(dow===0?' sun':dow===6?' sat':''),d);
+      const today=new Date();if(today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d)cell.classList.add('today');
+      if(entries.some(x=>x.s<=key&&x.e>=key))cell.classList.add('has-event');
+      cell.title=entries.filter(x=>x.s<=key&&x.e>=key).map(x=>x.n+(x.h&&x.h.name?' 🛏':'')).join('\n');
+      cell.onclick=()=>{const found=entries.find(x=>x.s<=key&&x.e>=key);if(found)showDetails(found.id);else openEntry(null,key)};
+      grid.appendChild(cell);
+    }
+    card.appendChild(grid);root.appendChild(card);
+  }
+}
+function renderSideSummaries(){
+  const site=$('siteSummary'),lod=$('lodgingSummaryBody');if(!site||!lod)return;
+  const e=entries.find(x=>x.id===selectedEntryId);
+  if(!e){site.textContent='工程表の現場名をクリックすると詳細を表示します。';lod.textContent='宿泊情報のある現場にはベッドマークが表示されます。';return;}
+  site.textContent=e.n+'（'+e.s+' ～ '+e.e+'）';
+  lod.textContent=e.h&&e.h.name?e.h.name+' 🛏':'この現場に宿泊情報は登録されていません。';
+}
+function showDetails(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;selectedEntryId=id;
+  const panel=$('detailPanel');panel.textContent='';panel.classList.add('show');
+  const head=mk('div','detail-head');head.appendChild(mk('strong','',e.n));
+  const actions=mk('div','');const edit=mk('button','','工程・宿情報を編集');edit.onclick=()=>openEntry(e.id);const close=mk('button','','閉じる');close.onclick=()=>panel.classList.remove('show');actions.append(edit,close);head.appendChild(actions);panel.appendChild(head);
+  const dates=mk('div','small-help',e.s+' ～ '+e.e+'　'+(e.c?'正式決定':'仮決定'));panel.appendChild(dates);
+  const grid=mk('div','detail-grid');const info=mk('div','');
+  info.appendChild(mk('div','', '担当：'+pn(e.p).join('・')));if(e.t)info.appendChild(mk('div','', 'メモ：'+e.t));
+  const h=e.h||{};info.appendChild(mk('h3','',h.name||'宿泊情報なし'));
+  if(h.address)info.appendChild(mk('div','',h.address));
+  if(h.url){const a=mk('a','', 'ホテル・予約サイトを開く ↗');a.href=h.url;a.target='_blank';a.rel='noopener noreferrer';info.appendChild(a)}
+  if(h.note)info.appendChild(mk('div','',h.note));
+  grid.appendChild(info);
+  if(h.image){const im=mk('img','detail-photo');im.src=h.image;im.alt='宿泊先の画像';grid.appendChild(im)}
+  else grid.appendChild(mk('div','small-help','宿泊先の画像はまだ登録されていません。'));
+  panel.appendChild(grid);renderSideSummaries();
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function uploadLodgingImage(file,id){
+  if(!file)return null;
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path='jobs/'+id+'/'+Date.now()+'.'+ext;
+  const {data,error}=await db.storage.from('lodging-images').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg'});
+  if(error)throw new Error('画像アップロード失敗：'+error.message+'（Supabaseに lodging-images バケットを作成し、公開読み取り・認証なしアップロードの設定が必要です）');
+  const {data:pub}=db.storage.from('lodging-images').getPublicUrl(data.path);return pub.publicUrl;
+}
 function openEntry(id,dd){
   const e=entries.find(x=>x.id==id);ed={id:e?e.id:null,sel:new Set(e?e.p:[])};delArm=false;
-  $('en').value=e?e.n:'';$('es').value=e?e.s:dd;$('ee').value=e?e.e:dd;$('et').value=e?e.t:'';$('ec').value=e&&e.c?'1':'0';$('pn').value='';
+  $('en').value=e?e.n:'';$('es').value=e?e.s:dd;$('ee').value=e?e.e:dd;$('et').value=e?e.t:'';$('ec').value=e&&e.c?'1':'0';$('pn').value='';const h=e&&e.h||{};$('hn').value=h.name||'';$('ha').value=h.address||'';$('hu').value=h.url||'';$('hi').value='';$('hhelp').textContent=h.image?'宿泊先画像 登録済み（新しい画像を選ぶと差し替え）':'画像保存にはSupabase Storageの lodging-images バケットが必要です。';
   $('edel').style.display=e?'':'none';$('edel').textContent='削除';msg('');chips();$('edlg').showModal();
 }
 function busy(){const s=$('es').value,en=$('ee').value,b={};entries.forEach(x=>{if(x.id!=ed.id&&x.s<=en&&x.e>=s)(x.p||[]).forEach(p=>b[p]=x.n)});return b}
@@ -149,14 +249,14 @@ async function loadData(showStatus=true){
     (data||[]).forEach(row=>{
       const v=row.data||{};
       if(row.id==='people')np=Array.isArray(v.list)?v.list:[];
-      else if(String(row.id).startsWith('e_')&&v.n&&v.s&&v.e)ne.push({id:String(row.id).slice(2),n:v.n,s:v.s,e:v.e,p:v.p||[],t:v.t||'',c:!!v.c});
+      else if(String(row.id).startsWith('e_')&&v.n&&v.s&&v.e)ne.push({id:String(row.id).slice(2),n:v.n,s:v.s,e:v.e,p:v.p||[],t:v.t||'',c:!!v.c,h:v.h||{}});
     });
     if(np===null){
       np=people;
       await saveRow('people',{list:np});
     }
     entries=ne;people=np;
-    render();
+    render();if(selectedEntryId&&entries.some(x=>x.id===selectedEntryId))showDetails(selectedEntryId);else{selectedEntryId=null;$('detailPanel').classList.remove('show')}
     if(showStatus)$('st').textContent='共有データを読み込みました。変更は約5秒ごとに全員の画面へ反映されます。';
   }catch(e){
     $('st').textContent='読み込みエラー：'+(e.message||'接続設定を確認してください');
@@ -173,9 +273,12 @@ $('eok').onclick=async()=>{
   if(en<s)return msg('終了日が開始日より前になっています');
   const b=busy(),bad=[...ed.sel].filter(i=>b[i]);
   if(bad.length)return msg(bad.map(i=>((people.find(p=>p.id==i)||{}).name||'')+'さんは「'+b[i]+'」と期間が重なっています').join(' / '));
-  const id=ed.id||'e'+Date.now().toString(36),v={n,s,e:en,p:people.map(p=>p.id).filter(i=>ed.sel.has(i)),t:$('et').value.trim(),c:$('ec').value=='1'};
+  const id=ed.id||'e'+Date.now().toString(36),prev=entries.find(x=>x.id===ed.id),h={...(prev&&prev.h||{}),name:$('hn').value.trim(),address:$('ha').value.trim(),url:$('hu').value.trim()};
   $('eok').disabled=true;
   try{
+    const file=$('hi').files&&$('hi').files[0];if(file)h.image=await uploadLodgingImage(file,id);
+    if(!h.name&&!h.address&&!h.url&&!h.image)Object.keys(h).forEach(k=>delete h[k]);
+    const v={n,s,e:en,p:people.map(p=>p.id).filter(i=>ed.sel.has(i)),t:$('et').value.trim(),c:$('ec').value=='1',h};
     await saveRow('e_'+id,v);
     $('edlg').close();await loadData(false);
     $('st').textContent='工程を共有保存しました。';
